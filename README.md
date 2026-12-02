@@ -51,6 +51,8 @@ Ordre à respecter :
 - [x] 2. Config Server — `config-server/` (port 8888), fichiers servis depuis `config-repo/`
 - [x] 3. department-service — port 8081, base `department_db`, Swagger : `/swagger-ui.html`
 - [ ] 4. course-service & student-service (Feign)
+  - [x] course-service — port 8083, base `course_db`, code de cours unique (409)
+  - [ ] student-service — port 8082, base `student_db`, Feign vers department-service
 - [ ] 5. API Gateway
 - [ ] 6. enrollment-service
 - [ ] 7. Résilience (Resilience4j : Retry, Rate Limiter, Circuit Breaker, Fallback)
