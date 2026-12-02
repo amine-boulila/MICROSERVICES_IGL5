@@ -16,6 +16,21 @@ eureka:
   client:
     enabled: false
 
+# Axon SANS Axon Server en test : bus de commandes/requêtes locaux et event store JPA (H2).
+# La projection est "subscribing" (synchrone) : la vue est à jour dès la fin de la commande,
+# ce qui rend les tests déterministes (en production : processeur streaming, asynchrone).
+axon:
+  axonserver:
+    enabled: false
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+  eventhandling:
+    processors:
+      enrollment-projection:
+        mode: subscribing
+
 # Copie de la config Resilience4j de config-repo/enrollment-service.yml
 # (le Config Server n'est pas utilisé en test), avec des attentes RACCOURCIES
 # pour que les tests restent rapides. Mêmes seuils, mêmes exceptions ignorées.
