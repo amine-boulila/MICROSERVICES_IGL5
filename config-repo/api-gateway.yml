@@ -56,7 +56,7 @@ management:
     web:
       exposure:
         # "gateway" : /actuator/gateway/routes liste les routes chargées (utile en démo)
-        include: health,info,refresh,gateway
+        include: health,info,refresh,metrics,prometheus,gateway
   endpoint:
     gateway:
       # l'endpoint "gateway" est désactivé par défaut : l'exposer ne suffit pas, il faut l'autoriser

@@ -31,8 +31,25 @@ management:
   endpoints:
     web:
       exposure:
-        # health : état | info : infos | refresh : recharger la config | metrics : compteurs (requêtes par instance...)
-        include: health,info,refresh,metrics
+        # health : état | info : infos | refresh : recharger la config | metrics : compteurs
+        # prometheus : toutes les métriques au format Prometheus (lu par Prometheus toutes les 5 s)
+        include: health,info,refresh,metrics,prometheus
   endpoint:
     health:
       show-details: always
+
+  # ---------- Traçage distribué (Micrometer Tracing + Zipkin) ----------
+  tracing:
+    sampling:
+      probability: 1.0   # DEV : 100 % des requêtes tracées (défaut 10 %, suffisant en production)
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+  # ---------- Métriques (Micrometer + Prometheus) ----------
+  metrics:
+    tags:
+      application: ${spring.application.name}   # chaque métrique porte le nom du service (filtre Grafana)
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true               # permet de calculer la latence p95 dans Prometheus
