@@ -1,0 +1,11 @@
+# Configuration de TEST : pas de Config Server ni d'Eureka.
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    config:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false

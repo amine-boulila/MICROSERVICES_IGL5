@@ -1,0 +1,57 @@
+# Configuration de l'API Gateway : point d'entrée unique du système.
+# Les routes sont centralisées ici (Config Server) comme le reste de la configuration.
+
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Une route = id + uri (destination) + predicates (condition) + filters (transformations)
+            - id: department-service-route
+              uri: lb://department-service      # lb:// = résolution via Eureka + Spring Cloud LoadBalancer
+              predicates:
+                - Path=/api/departments/**
+              filters:
+                - StripPrefix=1                 # /api/departments/2 -> /departments/2
+
+            - id: student-service-route
+              uri: lb://student-service
+              predicates:
+                - Path=/api/students/**
+              filters:
+                - StripPrefix=1
+
+            - id: course-service-route
+              uri: lb://course-service
+              predicates:
+                - Path=/api/courses/**
+              filters:
+                - StripPrefix=1
+
+          # CORS configuré UNE SEULE FOIS ici, pour tous les services
+          # (autorise un futur frontend Angular :4200 / React-Vite :5173)
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins:
+                  - http://localhost:4200
+                  - http://localhost:5173
+                allowed-methods: [GET, POST, PUT, DELETE, OPTIONS]
+                allowed-headers: "*"
+                max-age: 3600
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # "gateway" : /actuator/gateway/routes liste les routes chargées (utile en démo)
+        include: health,info,refresh,gateway
+  endpoint:
+    gateway:
+      # l'endpoint "gateway" est désactivé par défaut : l'exposer ne suffit pas, il faut l'autoriser
+      # (read-only : consultation des routes, sans permettre de les modifier via l'API)
+      access: read-only
