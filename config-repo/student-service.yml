@@ -1,0 +1,28 @@
+# Configuration propre à student-service
+# (fusionnée avec application.yml ; en cas de conflit, ce fichier l'emporte).
+
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/student_db?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            # BASIC : journalise méthode, URL, code HTTP et durée de chaque appel Feign
+            logger-level: basic
+
+logging:
+  level:
+    # les logs Feign ne s'affichent qu'au niveau DEBUG du package des clients
+    tn.esprit.studentmanagement.studentservice.clients: DEBUG
