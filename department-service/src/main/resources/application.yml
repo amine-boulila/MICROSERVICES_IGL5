@@ -1,0 +1,8 @@
+# Configuration LOCALE minimale : le reste (port, base MySQL, Eureka...)
+# vient du Config Server : config-repo/application.yml + config-repo/department-service.yml
+spring:
+  application:
+    name: department-service   # c'est CE nom qui fait le lien avec department-service.yml
+  config:
+    # "optional:" => le service démarre même si le Config Server est éteint
+    import: optional:configserver:http://localhost:8888
