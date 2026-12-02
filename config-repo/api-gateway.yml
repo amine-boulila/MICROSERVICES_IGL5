@@ -50,3 +50,8 @@ management:
       exposure:
         # "gateway" : /actuator/gateway/routes liste les routes chargées (utile en démo)
         include: health,info,refresh,gateway
+  endpoint:
+    gateway:
+      # l'endpoint "gateway" est désactivé par défaut : l'exposer ne suffit pas, il faut l'autoriser
+      # (read-only : consultation des routes, sans permettre de les modifier via l'API)
+      access: read-only
