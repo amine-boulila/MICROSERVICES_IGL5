@@ -35,12 +35,21 @@ résilience, surveillance et CQRS.
 Les relations JPA entre services sont remplacées par des identifiants
 (`departmentId`, `studentId`, `courseId`) et des appels REST via OpenFeign.
 
+## Démarrage
+
+Ordre à respecter :
+
+1. `docker compose up -d` — MySQL (une base par microservice)
+2. `eureka-server` — http://localhost:8761
+3. `config-server` — http://localhost:8888
+4. les microservices (`mvn spring-boot:run` dans chaque dossier)
+
 ## Étapes
 
 - [x] 0. Initialisation du dépôt
 - [x] 1. Eureka Server — `eureka-server/` (port 8761)
 - [x] 2. Config Server — `config-server/` (port 8888), fichiers servis depuis `config-repo/`
-- [ ] 3. department-service
+- [x] 3. department-service — port 8081, base `department_db`, Swagger : `/swagger-ui.html`
 - [ ] 4. course-service & student-service (Feign)
 - [ ] 5. API Gateway
 - [ ] 6. enrollment-service
