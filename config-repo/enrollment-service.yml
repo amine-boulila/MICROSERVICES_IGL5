@@ -1,6 +1,6 @@
 # Configuration propre à enrollment-service
 # (fusionnée avec application.yml ; en cas de conflit, ce fichier l'emporte).
-# C'est ici qu'on configurera Resilience4j à l'étape 7 (le "product-service.yml" de l'énoncé).
+# Contient la configuration Resilience4j (le "product-service.yml" de l'énoncé).
 
 server:
   port: 8084
@@ -21,7 +21,80 @@ spring:
         config:
           default:
             logger-level: basic   # méthode, URL, code HTTP et durée de chaque appel Feign
+            # Sans timeout, un service qui ne répond plus bloque l'appel indéfiniment :
+            # ni le retry ni le circuit breaker ne pourraient agir.
+            connect-timeout: 2000 # ms pour établir la connexion
+            read-timeout: 5000    # ms pour recevoir la réponse ("latence > 5 s" de l'énoncé)
+
+# =====================================================================
+#  RESILIENCE4J
+#  Une instance par dépendance (studentService, courseService) : isolation,
+#  la panne de l'un n'ouvre pas le circuit de l'autre.
+#  Ordre d'application : Retry( CircuitBreaker( RateLimiter( appel ) ) )
+# =====================================================================
+resilience4j:
+
+  # ---------- RETRY : réessayer jusqu'à 3 fois avec une pause de 500 ms ----------
+  retry:
+    configs:
+      default:
+        max-attempts: 3          # 3 appels AU TOTAL (le premier inclus)
+        wait-duration: 500ms     # pause entre deux tentatives
+        ignore-exceptions:
+          # erreur métier (404 distant) : réessayer ne changera rien
+          - tn.esprit.studentmanagement.enrollmentservice.exceptions.InvalidReferenceException
+          # circuit OUVERT : il est ouvert exprès, inutile d'insister
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+    instances:
+      studentService:
+        base-config: default
+      courseService:
+        base-config: default
+
+  # ---------- CIRCUIT BREAKER : couper les appels en cas d'échecs persistants ----------
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true          # état visible dans /actuator/health
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10                  # statistiques sur les 10 derniers appels
+        minimum-number-of-calls: 5               # pas de décision avant 5 appels
+        failure-rate-threshold: 50               # OPEN si >= 50 % d'échecs
+        slow-call-duration-threshold: 5s         # un appel de plus de 5 s est "lent"
+        slow-call-rate-threshold: 50             # OPEN si >= 50 % d'appels lents
+        wait-duration-in-open-state: 10s         # durée OPEN avant de retester (HALF_OPEN)
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          # un 404 métier n'est pas une panne du service distant : il ne compte pas comme échec
+          - tn.esprit.studentmanagement.enrollmentservice.exceptions.InvalidReferenceException
+    instances:
+      studentService:
+        base-config: default
+      courseService:
+        base-config: default
+
+  # ---------- RATE LIMITER : 5 requêtes / seconde sur l'API du service ----------
+  ratelimiter:
+    instances:
+      enrollmentApi:
+        limit-for-period: 5          # 5 autorisations...
+        limit-refresh-period: 1s     # ...par fenêtre d'1 seconde
+        timeout-duration: 0          # pas d'attente : refus immédiat (429)
+        register-health-indicator: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,refresh,circuitbreakers,circuitbreakerevents,retries,retryevents,ratelimiters
+  health:
+    circuitbreakers:
+      enabled: true
+    ratelimiters:
+      enabled: true
 
 logging:
   level:
     tn.esprit.studentmanagement.enrollmentservice.clients: DEBUG
+    tn.esprit.studentmanagement.enrollmentservice.services.RemoteDataService: DEBUG

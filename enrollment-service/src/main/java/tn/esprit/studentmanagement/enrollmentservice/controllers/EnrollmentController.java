@@ -1,5 +1,6 @@
 package tn.esprit.studentmanagement.enrollmentservice.controllers;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -18,7 +19,11 @@ import java.util.List;
 /**
  * Pas de PUT générique "remplacer l'inscription" : on expose des ACTIONS MÉTIER
  * (inscrire, noter, abandonner, retirer) qui respectent la machine à états.
+ *
+ * RATE LIMITER sur toute la classe : au plus 5 requêtes/seconde sur l'API (tous clients confondus).
+ * La 6e requête de la même seconde reçoit 429 Too Many Requests (exception RequestNotPermitted).
  */
+@RateLimiter(name = "enrollmentApi")
 @RestController
 @RequestMapping("/enrollments")
 @RequiredArgsConstructor

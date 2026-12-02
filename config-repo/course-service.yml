@@ -14,3 +14,8 @@ spring:
       ddl-auto: update
     show-sql: true
     open-in-view: false
+
+# Pannes simulées (ChaosController / ChaosFilter) pour la démo de résilience (étape 7).
+# Désactivé par défaut dans le code ; À METTRE À false (ou supprimer) EN PRODUCTION.
+chaos:
+  enabled: true

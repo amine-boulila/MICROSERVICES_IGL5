@@ -21,6 +21,9 @@
         <java.version>21</java.version>
         <spring-cloud.version>2025.0.3</spring-cloud.version>
         <springdoc.version>2.8.17</springdoc.version>
+        <!-- Aligné sur la version des modules Resilience4j imposée par le BOM Spring Cloud 2025.0
+             (resilience4j-spring6, -circuitbreaker... en 2.2.0) : mélanger 2.4.0 et 2.2.0 casse le démarrage -->
+        <resilience4j.version>2.2.0</resilience4j.version>
     </properties>
 
     <dependencies>
@@ -64,6 +67,19 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
+        <!-- ===== Résilience ===== -->
+        <!-- Resilience4j : @Retry, @CircuitBreaker, @RateLimiter + config YAML + endpoints actuator -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <!-- AOP : les annotations Resilience4j fonctionnent via des proxys Spring (aspects) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
         <!-- ===== Supervision & documentation ===== -->

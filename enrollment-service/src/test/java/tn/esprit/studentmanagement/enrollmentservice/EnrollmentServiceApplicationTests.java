@@ -3,6 +3,8 @@ package tn.esprit.studentmanagement.enrollmentservice;
 import feign.FeignException;
 import feign.Request;
 import feign.Response;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,9 +46,14 @@ class EnrollmentServiceApplicationTests {
     @MockitoBean
     private CourseClient courseClient;
 
+    @Autowired
+    private CircuitBreakerRegistry circuitBreakerRegistry;
+
     @BeforeEach
     void setUp() {
         enrollmentRepository.deleteAll();
+        // circuits partagés dans le contexte Spring : chaque test repart d'un circuit FERMÉ
+        circuitBreakerRegistry.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
         when(studentClient.getStudentById(1L)).thenReturn(new StudentDTO(1L, "Amine", "Ben Salah", "a@b.tn", 2L));
         when(studentClient.getStudentById(999L)).thenThrow(feignError(404));
         when(courseClient.getCourseById(10L)).thenReturn(new CourseDTO(10L, "Algorithmique", "CS101", 4));
