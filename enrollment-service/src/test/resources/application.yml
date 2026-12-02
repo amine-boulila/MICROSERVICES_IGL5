@@ -15,3 +15,44 @@ spring:
 eureka:
   client:
     enabled: false
+
+# Copie de la config Resilience4j de config-repo/enrollment-service.yml
+# (le Config Server n'est pas utilisé en test), avec des attentes RACCOURCIES
+# pour que les tests restent rapides. Mêmes seuils, mêmes exceptions ignorées.
+resilience4j:
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 10ms
+        ignore-exceptions:
+          - tn.esprit.studentmanagement.enrollmentservice.exceptions.InvalidReferenceException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+    instances:
+      studentService:
+        base-config: default
+      courseService:
+        base-config: default
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s   # reste OPEN pendant le test
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exceptions:
+          - tn.esprit.studentmanagement.enrollmentservice.exceptions.InvalidReferenceException
+    instances:
+      studentService:
+        base-config: default
+      courseService:
+        base-config: default
+  ratelimiter:
+    instances:
+      enrollmentApi:
+        limit-for-period: 5
+        # 60 s au lieu d'1 s : test déterministe (une rafale ne peut pas chevaucher deux fenêtres)
+        limit-refresh-period: 60s
+        timeout-duration: 0
