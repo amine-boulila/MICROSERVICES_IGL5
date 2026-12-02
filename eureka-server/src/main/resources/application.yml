@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: eureka-server
+
+server:
+  port: 8761 # port conventionnel d'Eureka
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # Le serveur Eureka est aussi un client Eureka par défaut :
+    # on l'empêche de s'enregistrer auprès de lui-même...
+    register-with-eureka: false
+    # ...et de télécharger l'annuaire (il EST l'annuaire).
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  server:
+    # En local uniquement : désactive le mode auto-préservation pour que
+    # les services arrêtés disparaissent rapidement de l'annuaire pendant les tests.
+    # En production, on le laisse à true (protection contre les pannes réseau).
+    enable-self-preservation: false
+    # Fréquence (ms) à laquelle Eureka supprime les instances expirées (défaut : 60000)
+    eviction-interval-timer-in-ms: 5000

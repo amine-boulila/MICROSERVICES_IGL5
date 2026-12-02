@@ -38,7 +38,7 @@ Les relations JPA entre services sont remplacées par des identifiants
 ## Étapes
 
 - [x] 0. Initialisation du dépôt
-- [ ] 1. Eureka Server
+- [x] 1. Eureka Server — `eureka-server/` (port 8761)
 - [ ] 2. Config Server
 - [ ] 3. department-service
 - [ ] 4. course-service & student-service (Feign)
