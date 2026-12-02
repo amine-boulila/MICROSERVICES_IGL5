@@ -57,7 +57,7 @@ Ordre à respecter :
 - [x] 5. API Gateway — port 8080, `/api/departments|students|courses/**`, routes : `/actuator/gateway/routes`
 - [x] 6. enrollment-service — port 8084, base `enrollment_db`, Feign vers student + course, machine à états
 - [x] 7. Résilience (Resilience4j : Retry, Rate Limiter, Circuit Breaker, Fallback) — démo : [`docs/demo-resilience.md`](docs/demo-resilience.md)
-- [ ] 8. Équilibrage de charge (Spring Cloud LoadBalancer)
+- [x] 8. Équilibrage de charge (Spring Cloud LoadBalancer) — 2 instances de course-service (8083, 8093), démo : [`docs/demo-load-balancing.md`](docs/demo-load-balancing.md)
 - [ ] 9. Observabilité (Zipkin, Micrometer, Prometheus, Grafana)
 - [ ] 10. CQRS avec Axon sur enrollment-service
 

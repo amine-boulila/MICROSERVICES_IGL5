@@ -23,3 +23,6 @@ eureka:
     enable-self-preservation: false
     # Fréquence (ms) à laquelle Eureka supprime les instances expirées (défaut : 60000)
     eviction-interval-timer-in-ms: 5000
+    # Eureka sert l'annuaire aux clients depuis un cache en lecture, rafraîchi toutes les 30 s par défaut
+    # (c'est pourquoi /eureka/apps était vide quelques secondes à l'étape 2). DEV : 5 s.
+    response-cache-update-interval-ms: 5000
