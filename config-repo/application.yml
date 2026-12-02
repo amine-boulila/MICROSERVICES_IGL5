@@ -8,16 +8,31 @@ eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+    # Fréquence de mise à jour de la copie locale de l'annuaire (défaut : 30 s).
+    # DEV : 5 s pour que l'équilibrage voie vite les instances ajoutées/retirées.
+    registry-fetch-interval-seconds: 5
   instance:
     # s'enregistrer avec l'IP plutôt que le nom de machine (évite les problèmes de résolution DNS)
     prefer-ip-address: true
+    # Heartbeat toutes les 5 s (défaut : 30 s)...
+    lease-renewal-interval-in-seconds: 5
+    # ...et instance considérée morte après 15 s sans heartbeat (défaut : 90 s).
+    # PRODUCTION : garder les valeurs par défaut (moins de trafic réseau sur de grandes flottes).
+    lease-expiration-duration-in-seconds: 15
+
+spring:
+  cloud:
+    loadbalancer:
+      cache:
+        # Durée de vie de la liste d'instances dans le cache du LoadBalancer (défaut : 35 s). DEV : 5 s.
+        ttl: 5s
 
 management:
   endpoints:
     web:
       exposure:
-        # health : état du service | info : infos | refresh : recharger la config sans redémarrer
-        include: health,info,refresh
+        # health : état | info : infos | refresh : recharger la config | metrics : compteurs (requêtes par instance...)
+        include: health,info,refresh,metrics
   endpoint:
     health:
       show-details: always
