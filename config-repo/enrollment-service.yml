@@ -27,6 +27,20 @@ spring:
             read-timeout: 5000    # ms pour recevoir la réponse ("latence > 5 s" de l'énoncé)
 
 # =====================================================================
+#  AXON (CQRS + Event Sourcing) — étape 10
+#  - événements (source de vérité) : Axon Server
+#  - modèle de lecture (enrollment_view) + positions des processeurs (token_entry) : MySQL enrollment_db
+# =====================================================================
+axon:
+  axonserver:
+    servers: localhost:8124
+  serializer:
+    # Jackson plutôt que XStream (défaut) : compatible Java 17+, événements lisibles en JSON dans l'UI
+    general: jackson
+    events: jackson
+    messages: jackson
+
+# =====================================================================
 #  RESILIENCE4J
 #  Une instance par dépendance (studentService, courseService) : isolation,
 #  la panne de l'un n'ouvre pas le circuit de l'autre.

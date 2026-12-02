@@ -39,7 +39,7 @@ Les relations JPA entre services sont remplacées par des identifiants
 
 Ordre à respecter :
 
-1. `docker compose up -d` — MySQL (une base par microservice), Zipkin, Prometheus, Grafana
+1. `docker compose up -d` — MySQL (une base par microservice), Zipkin, Prometheus, Grafana, Axon Server
 2. `eureka-server` — http://localhost:8761
 3. `config-server` — http://localhost:8888
 4. les microservices (`mvn spring-boot:run` dans chaque dossier)
@@ -59,7 +59,7 @@ Ordre à respecter :
 - [x] 7. Résilience (Resilience4j : Retry, Rate Limiter, Circuit Breaker, Fallback) — démo : [`docs/demo-resilience.md`](docs/demo-resilience.md)
 - [x] 8. Équilibrage de charge (Spring Cloud LoadBalancer) — 2 instances de course-service (8083, 8093), démo : [`docs/demo-load-balancing.md`](docs/demo-load-balancing.md)
 - [x] 9. Observabilité (Zipkin, Micrometer, Prometheus, Grafana) — Zipkin :9411, Prometheus :9090, Grafana :3000, démo : [`docs/demo-observability.md`](docs/demo-observability.md)
-- [ ] 10. CQRS avec Axon sur enrollment-service
+- [x] 10. CQRS avec Axon sur enrollment-service — Axon Server :8024, `/enrollments/commands` et `/enrollments/queries`, démo : [`docs/demo-cqrs.md`](docs/demo-cqrs.md)
 
 ## Documents
 

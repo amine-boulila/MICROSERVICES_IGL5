@@ -59,5 +59,24 @@ services:
     depends_on:
       - prometheus
 
+  # ===================== CQRS (étape 10) =====================
+
+  # Axon Server : EVENT STORE (source de vérité d'enrollment-service, Event Sourcing)
+  # + routage des commandes, événements et requêtes entre composants.
+  axon-server:
+    image: axoniq/axonserver:2025.2.14
+    container_name: axon-server
+    ports:
+      - "8024:8024"   # UI : http://localhost:8024
+      - "8124:8124"   # gRPC : connexion des applications Axon
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"      # nœud unique, sans cluster
+      AXONIQ_AXONSERVER_DEVMODE_ENABLED: "true" # DEV : autorise la purge des événements depuis l'UI
+    volumes:
+      - axon-data:/axonserver/data
+      - axon-events:/axonserver/events     # les événements survivent au redémarrage du conteneur
+
 volumes:
   mysql-data:
+  axon-data:
+  axon-events:

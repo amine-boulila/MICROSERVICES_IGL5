@@ -20,8 +20,10 @@ import tn.esprit.studentmanagement.enrollmentservice.dto.EnrollmentDetailsDTO;
 import tn.esprit.studentmanagement.enrollmentservice.dto.StudentDTO;
 import tn.esprit.studentmanagement.enrollmentservice.exceptions.InvalidReferenceException;
 import tn.esprit.studentmanagement.enrollmentservice.exceptions.RemoteServiceUnavailableException;
-import tn.esprit.studentmanagement.enrollmentservice.repositories.EnrollmentRepository;
-import tn.esprit.studentmanagement.enrollmentservice.services.IEnrollmentService;
+import tn.esprit.studentmanagement.enrollmentservice.query.EnrollmentViewRepository;
+import tn.esprit.studentmanagement.enrollmentservice.services.EnrollmentCommandService;
+import tn.esprit.studentmanagement.enrollmentservice.services.EnrollmentQueryService;
+import org.springframework.jdbc.core.JdbcTemplate;
 import tn.esprit.studentmanagement.enrollmentservice.services.RemoteDataService;
 
 import java.nio.charset.StandardCharsets;
@@ -39,8 +41,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ResilienceTests {
 
     @Autowired private RemoteDataService remoteDataService;
-    @Autowired private IEnrollmentService enrollmentService;
-    @Autowired private EnrollmentRepository enrollmentRepository;
+    @Autowired private EnrollmentCommandService commandService;
+    @Autowired private EnrollmentQueryService queryService;
+    @Autowired private EnrollmentViewRepository viewRepository;
+    @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private CircuitBreakerRegistry circuitBreakerRegistry;
     @Autowired private RateLimiterRegistry rateLimiterRegistry;
     @Autowired private MockMvc mockMvc;
@@ -50,7 +54,9 @@ class ResilienceTests {
 
     @BeforeEach
     void setUp() {
-        enrollmentRepository.deleteAll();
+        // repart de zéro : événements (event store JPA de test) + vue de lecture
+        jdbcTemplate.execute("DELETE FROM domain_event_entry");
+        viewRepository.deleteAll();
         // Chaque test repart d'un circuit FERMÉ (les registres sont partagés dans le contexte Spring)
         circuitBreakerRegistry.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
         when(studentClient.getStudentById(1L)).thenReturn(new StudentDTO(1L, "Amine", "Ben Salah", "a@b.tn", 2L));
@@ -128,12 +134,12 @@ class ResilienceTests {
     @Test
     void detailsAreDegradedWhenCourseServiceIsDown() {
         when(courseClient.getCourseById(10L)).thenReturn(new CourseDTO(10L, "Algorithmique", "CS101", 4));
-        Long id = enrollmentService.enroll(1L, 10L).getIdEnrollment();
+        String id = commandService.enroll(1L, 10L);
 
         reset(courseClient);
         when(courseClient.getCourseById(10L)).thenThrow(feignError(503));
 
-        EnrollmentDetailsDTO details = enrollmentService.getEnrollmentDetails(id);
+        EnrollmentDetailsDTO details = queryService.details(id);
         assertTrue(details.partial());
         assertEquals("Amine", details.student().firstName());   // l'étudiant est bien là
         assertTrue(details.course().isUnavailable());            // le cours est remplacé
@@ -143,8 +149,9 @@ class ResilienceTests {
     void enrollIsRefusedWith503WhenCourseServiceIsDown() {
         when(courseClient.getCourseById(10L)).thenThrow(feignError(503));
 
-        assertThrows(RemoteServiceUnavailableException.class, () -> enrollmentService.enroll(1L, 10L));
-        assertEquals(0, enrollmentRepository.count()); // aucune inscription "inventée"
+        assertThrows(RemoteServiceUnavailableException.class, () -> commandService.enroll(1L, 10L));
+        assertEquals(0, viewRepository.count()); // aucune inscription "inventée"
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM domain_event_entry", Integer.class)); // aucun événement
     }
 
     // ----------------------------- RATE LIMITER -----------------------------
@@ -155,9 +162,9 @@ class ResilienceTests {
         assertEquals(5, rateLimiterRegistry.rateLimiter("enrollmentApi").getMetrics().getAvailablePermissions());
 
         for (int i = 0; i < 5; i++) {
-            mockMvc.perform(get("/enrollments")).andExpect(status().isOk());
+            mockMvc.perform(get("/enrollments/queries")).andExpect(status().isOk());
         }
-        mockMvc.perform(get("/enrollments")).andExpect(status().isTooManyRequests()); // 6e → 429
+        mockMvc.perform(get("/enrollments/queries")).andExpect(status().isTooManyRequests()); // 6e → 429
     }
 
     private static FeignException feignError(int status) {
