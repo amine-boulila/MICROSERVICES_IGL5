@@ -1,0 +1,30 @@
+# Le config-server garde SA PROPRE configuration en local
+# (il ne peut pas se la demander à lui-même).
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/amine-boulila/MICROSERVICES_IGL5.git
+          search-paths: config-repo   # sous-dossier du dépôt contenant les fichiers de config
+          default-label: main         # branche lue quand le client ne précise pas de label
+          clone-on-start: true        # clone le dépôt au démarrage : une erreur d'URL est détectée tout de suite
+
+server:
+  port: 8888 # port conventionnel du Config Server
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
