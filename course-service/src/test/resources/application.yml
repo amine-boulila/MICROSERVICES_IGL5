@@ -1,0 +1,16 @@
+# Configuration de TEST : pas de Config Server, pas d'Eureka, base H2 en mémoire.
+spring:
+  application:
+    name: course-service
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:course_db
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+eureka:
+  client:
+    enabled: false
