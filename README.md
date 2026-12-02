@@ -37,6 +37,9 @@ Les relations JPA entre services sont remplacées par des identifiants
 
 ## Démarrage
 
+Guide complet (prérequis, compilation, commandes, vérifications, arrêt, problèmes fréquents) :
+**[docs/DEMARRAGE.md](docs/DEMARRAGE.md)**
+
 Ordre à respecter :
 
 1. `docker compose up -d` — MySQL (une base par microservice), Zipkin, Prometheus, Grafana, Axon Server
