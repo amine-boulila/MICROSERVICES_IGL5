@@ -75,7 +75,7 @@
       "description": "successful_without_retry, successful_with_retry, failed_with_retry, failed_without_retry",
       "gridPos": { "x": 0, "y": 26, "w": 12, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [ { "refId": "A", "expr": "sum by (name, kind) (rate(resilience4j_retry_calls_total[1m]))", "legendFormat": "{{name}} – {{kind}}" } ],
+      "targets": [ { "refId": "A", "expr": "sum by (name, kind) (rate(resilience4j_retry_calls_total[1m])) > 0", "legendFormat": "{{name}} – {{kind}}" } ],
       "fieldConfig": { "defaults": { "unit": "ops" } }
     },
     {
