@@ -1,0 +1,27 @@
+# Configuration propre à enrollment-service
+# (fusionnée avec application.yml ; en cas de conflit, ce fichier l'emporte).
+# C'est ici qu'on configurera Resilience4j à l'étape 7 (le "product-service.yml" de l'énoncé).
+
+server:
+  port: 8084
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/enrollment_db?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: basic   # méthode, URL, code HTTP et durée de chaque appel Feign
+
+logging:
+  level:
+    tn.esprit.studentmanagement.enrollmentservice.clients: DEBUG

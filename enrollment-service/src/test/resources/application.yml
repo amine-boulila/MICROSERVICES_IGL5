@@ -1,0 +1,17 @@
+# Configuration de TEST : pas de Config Server, pas d'Eureka, base H2 en mémoire.
+# Les clients Feign sont remplacés par des mocks (aucun appel réseau).
+spring:
+  application:
+    name: enrollment-service
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:enrollment_db
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+eureka:
+  client:
+    enabled: false

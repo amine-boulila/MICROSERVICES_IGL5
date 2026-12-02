@@ -55,7 +55,7 @@ Ordre à respecter :
   - [x] course-service — port 8083, base `course_db`, code de cours unique (409)
   - [x] student-service — port 8082, base `student_db`, Feign vers department-service
 - [x] 5. API Gateway — port 8080, `/api/departments|students|courses/**`, routes : `/actuator/gateway/routes`
-- [ ] 6. enrollment-service
+- [x] 6. enrollment-service — port 8084, base `enrollment_db`, Feign vers student + course, machine à états
 - [ ] 7. Résilience (Resilience4j : Retry, Rate Limiter, Circuit Breaker, Fallback)
 - [ ] 8. Équilibrage de charge (Spring Cloud LoadBalancer)
 - [ ] 9. Observabilité (Zipkin, Micrometer, Prometheus, Grafana)

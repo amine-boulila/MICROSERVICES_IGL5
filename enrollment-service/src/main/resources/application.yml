@@ -1,0 +1,7 @@
+# Configuration LOCALE minimale : le reste vient du Config Server
+# (config-repo/application.yml + config-repo/enrollment-service.yml)
+spring:
+  application:
+    name: enrollment-service
+  config:
+    import: optional:configserver:http://localhost:8888
