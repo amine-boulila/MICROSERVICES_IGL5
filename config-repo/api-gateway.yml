@@ -32,6 +32,13 @@ spring:
               filters:
                 - StripPrefix=1
 
+            - id: enrollment-service-route
+              uri: lb://enrollment-service
+              predicates:
+                - Path=/api/enrollments/**
+              filters:
+                - StripPrefix=1
+
           # CORS configuré UNE SEULE FOIS ici, pour tous les services
           # (autorise un futur frontend Angular :4200 / React-Vite :5173)
           globalcors:
