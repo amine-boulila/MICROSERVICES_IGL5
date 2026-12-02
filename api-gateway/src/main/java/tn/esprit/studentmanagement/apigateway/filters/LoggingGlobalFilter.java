@@ -17,9 +17,9 @@ import reactor.core.publisher.Mono;
  * Journalise chaque requête : méthode, chemin, route choisie, code HTTP et durée.
  *
  * Modèle réactif : chain.filter(exchange) renvoie un Mono<Void> qui se termine
- * quand la réponse est envoyée ; .then(...) s'exécute donc APRÈS le service appelé.
+ * quand la réponse est envoyée ; doFinally(...) s'exécute donc APRÈS le service appelé.
  *   code avant chain.filter  = "pre-filter"  (requête entrante)
- *   code dans .then(...)     = "post-filter" (réponse sortante)
+ *   code dans doFinally(...) = "post-filter" (réponse sortante, succès OU erreur)
  */
 @Component
 public class LoggingGlobalFilter implements GlobalFilter, Ordered {
@@ -31,15 +31,17 @@ public class LoggingGlobalFilter implements GlobalFilter, Ordered {
         long start = System.currentTimeMillis();
         ServerHttpRequest request = exchange.getRequest();
 
-        return chain.filter(exchange).then(Mono.fromRunnable(() -> {
+        // doFinally (et non .then) : s'exécute aussi quand la requête échoue (service injoignable...)
+        return chain.filter(exchange).doFinally(signal -> {
             Route route = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
-            log.info("{} {} -> route={} -> {} ({} ms)",
+            log.info("{} {} -> route={} -> {} ({} ms, {})",
                     request.getMethod(),
                     request.getURI().getPath(),
                     route != null ? route.getId() : "aucune",
                     exchange.getResponse().getStatusCode(),
-                    System.currentTimeMillis() - start);
-        }));
+                    System.currentTimeMillis() - start,
+                    signal); // onComplete = succès, onError = échec
+        });
     }
 
     @Override

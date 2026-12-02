@@ -43,6 +43,7 @@ Ordre à respecter :
 2. `eureka-server` — http://localhost:8761
 3. `config-server` — http://localhost:8888
 4. les microservices (`mvn spring-boot:run` dans chaque dossier)
+5. `api-gateway` — http://localhost:8080 (point d'entrée unique : `/api/...`)
 
 ## Étapes
 
@@ -53,7 +54,7 @@ Ordre à respecter :
 - [x] 4. course-service & student-service (Feign)
   - [x] course-service — port 8083, base `course_db`, code de cours unique (409)
   - [x] student-service — port 8082, base `student_db`, Feign vers department-service
-- [ ] 5. API Gateway
+- [x] 5. API Gateway — port 8080, `/api/departments|students|courses/**`, routes : `/actuator/gateway/routes`
 - [ ] 6. enrollment-service
 - [ ] 7. Résilience (Resilience4j : Retry, Rate Limiter, Circuit Breaker, Fallback)
 - [ ] 8. Équilibrage de charge (Spring Cloud LoadBalancer)
