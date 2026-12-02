@@ -19,7 +19,6 @@ import tn.esprit.studentmanagement.enrollmentservice.query.Queries.FindEnrollmen
 import tn.esprit.studentmanagement.enrollmentservice.query.Queries.FindEnrollmentsByStudentQuery;
 
 import java.time.Instant;
-import java.util.List;
 
 /**
  * PROJECTEUR (côté QUERY) :
@@ -94,8 +93,8 @@ public class EnrollmentProjection {
     // =============================== QUERY HANDLERS ===============================
 
     @QueryHandler
-    public List<EnrollmentView> handle(FindAllEnrollmentsQuery query) {
-        return query.status() == null ? repository.findAll() : repository.findByStatus(query.status());
+    public EnrollmentViews handle(FindAllEnrollmentsQuery query) {
+        return new EnrollmentViews(query.status() == null ? repository.findAll() : repository.findByStatus(query.status()));
     }
 
     /** null si absente (le contrôleur demande ResponseTypes.optionalInstanceOf → Optional.empty()). */
@@ -105,12 +104,12 @@ public class EnrollmentProjection {
     }
 
     @QueryHandler
-    public List<EnrollmentView> handle(FindEnrollmentsByStudentQuery query) {
-        return repository.findByStudentId(query.studentId());
+    public EnrollmentViews handle(FindEnrollmentsByStudentQuery query) {
+        return new EnrollmentViews(repository.findByStudentId(query.studentId()));
     }
 
     @QueryHandler
-    public List<EnrollmentView> handle(FindEnrollmentsByCourseQuery query) {
-        return repository.findByCourseId(query.courseId());
+    public EnrollmentViews handle(FindEnrollmentsByCourseQuery query) {
+        return new EnrollmentViews(repository.findByCourseId(query.courseId()));
     }
 }

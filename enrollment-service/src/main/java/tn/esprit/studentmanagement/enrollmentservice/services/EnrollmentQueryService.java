@@ -12,6 +12,7 @@ import tn.esprit.studentmanagement.enrollmentservice.dto.StudentDTO;
 import tn.esprit.studentmanagement.enrollmentservice.entities.Status;
 import tn.esprit.studentmanagement.enrollmentservice.exceptions.ResourceNotFoundException;
 import tn.esprit.studentmanagement.enrollmentservice.query.EnrollmentView;
+import tn.esprit.studentmanagement.enrollmentservice.query.EnrollmentViews;
 import tn.esprit.studentmanagement.enrollmentservice.query.Queries.FindAllEnrollmentsQuery;
 import tn.esprit.studentmanagement.enrollmentservice.query.Queries.FindEnrollmentByIdQuery;
 import tn.esprit.studentmanagement.enrollmentservice.query.Queries.FindEnrollmentsByCourseQuery;
@@ -35,7 +36,7 @@ public class EnrollmentQueryService {
 
     public List<EnrollmentView> findAll(Status status) {
         return queryGateway.query(new FindAllEnrollmentsQuery(status),
-                ResponseTypes.multipleInstancesOf(EnrollmentView.class)).join();
+                ResponseTypes.instanceOf(EnrollmentViews.class)).join().items();
     }
 
     public EnrollmentView findById(String enrollmentId) {
@@ -46,12 +47,12 @@ public class EnrollmentQueryService {
 
     public List<EnrollmentView> findByStudent(Long studentId) {
         return queryGateway.query(new FindEnrollmentsByStudentQuery(studentId),
-                ResponseTypes.multipleInstancesOf(EnrollmentView.class)).join();
+                ResponseTypes.instanceOf(EnrollmentViews.class)).join().items();
     }
 
     public List<EnrollmentView> findByCourse(Long courseId) {
         return queryGateway.query(new FindEnrollmentsByCourseQuery(courseId),
-                ResponseTypes.multipleInstancesOf(EnrollmentView.class)).join();
+                ResponseTypes.instanceOf(EnrollmentViews.class)).join().items();
     }
 
     public EnrollmentDetailsDTO details(String enrollmentId) {
