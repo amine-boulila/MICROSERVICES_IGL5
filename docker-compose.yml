@@ -1,0 +1,24 @@
+# Infrastructure Docker du projet.
+# Lancement : docker compose up -d     Arrêt : docker compose down
+services:
+
+  # Un seul serveur MySQL, une base PAR microservice (pattern "Database per Service" :
+  # isolation logique, chaque service n'accède qu'à sa propre base).
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root   # identifiants de DÉVELOPPEMENT uniquement
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql                          # données conservées entre les redémarrages
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # exécuté au 1er démarrage
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql-data:

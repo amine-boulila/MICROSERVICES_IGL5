@@ -1,0 +1,17 @@
+# Configuration de TEST : remplace src/main/resources/application.yml.
+# Le test ne dépend ni du Config Server, ni d'Eureka, ni de MySQL.
+spring:
+  application:
+    name: department-service
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:department_db
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+eureka:
+  client:
+    enabled: false
