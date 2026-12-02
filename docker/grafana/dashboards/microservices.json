@@ -1,0 +1,98 @@
+{
+  "uid": "student-management",
+  "title": "Student Management – Microservices",
+  "description": "Charge, latence, erreurs, résilience (Resilience4j) et JVM des microservices",
+  "tags": ["microservices", "spring-boot", "resilience4j"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Instances joignables (up)",
+      "description": "1 = Prometheus arrive à lire /actuator/prometheus de l'instance. Instances découvertes via Eureka.",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"microservices\"}", "legendFormat": "{{instance}}" } ],
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": {
+        "mappings": [ { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } } ],
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } }
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Requêtes / s par service",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (application) (rate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[1m]))", "legendFormat": "{{application}}" } ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "course-service : requêtes / s par instance (équilibrage de charge)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (instance) (rate(http_server_requests_seconds_count{application=\"course-service\",uri!~\"/actuator.*\"}[1m]))", "legendFormat": "{{instance}}" } ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Latence p95 par service",
+      "description": "95 % des requêtes sont plus rapides que cette valeur.",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, application) (rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[1m])))", "legendFormat": "{{application}}" } ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Erreurs 5xx / s par service",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (application, status) (rate(http_server_requests_seconds_count{status=~\"5..\"}[1m]))", "legendFormat": "{{application}} {{status}}" } ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "id": 6, "type": "state-timeline", "title": "État des circuit breakers (enrollment-service)",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "max by (name) (resilience4j_circuitbreaker_state{state=\"open\"}) * 2 + max by (name) (resilience4j_circuitbreaker_state{state=\"half_open\"})", "legendFormat": "{{name}}" } ],
+      "options": { "showValue": "auto", "mergeValues": true },
+      "fieldConfig": { "defaults": {
+        "mappings": [ { "type": "value", "options": {
+          "0": { "text": "CLOSED", "color": "green" },
+          "1": { "text": "HALF_OPEN", "color": "yellow" },
+          "2": { "text": "OPEN", "color": "red" } } } ],
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] } } }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Taux d'échec des circuit breakers (%)",
+      "description": "-1 tant que le nombre minimum d'appels (5) n'est pas atteint. Seuil d'ouverture : 50 %.",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "resilience4j_circuitbreaker_failure_rate", "legendFormat": "{{name}}" } ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": -1, "max": 100 } }
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Retry : appels par issue",
+      "description": "successful_without_retry, successful_with_retry, failed_with_retry, failed_without_retry",
+      "gridPos": { "x": 0, "y": 26, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (name, kind) (rate(resilience4j_retry_calls_total[1m])) > 0", "legendFormat": "{{name}} – {{kind}}" } ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Rate limiter enrollmentApi : 429 / s et permissions disponibles",
+      "gridPos": { "x": 12, "y": 26, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(http_server_requests_seconds_count{application=\"enrollment-service\",status=\"429\"}[1m]))", "legendFormat": "réponses 429 / s" },
+        { "refId": "B", "expr": "resilience4j_ratelimiter_available_permissions{name=\"enrollmentApi\"}", "legendFormat": "permissions disponibles (sur 5)" }
+      ]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Mémoire heap JVM par service",
+      "gridPos": { "x": 0, "y": 33, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (application) (jvm_memory_used_bytes{area=\"heap\"})", "legendFormat": "{{application}}" } ],
+      "fieldConfig": { "defaults": { "unit": "bytes" } }
+    }
+  ]
+}

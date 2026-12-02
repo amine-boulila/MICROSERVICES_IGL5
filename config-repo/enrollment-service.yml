@@ -87,7 +87,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,refresh,circuitbreakers,circuitbreakerevents,retries,retryevents,ratelimiters
+        include: health,info,refresh,metrics,prometheus,circuitbreakers,circuitbreakerevents,retries,retryevents,ratelimiters
   health:
     circuitbreakers:
       enabled: true

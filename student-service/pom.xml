@@ -71,6 +71,28 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+
+        <!-- ===== Observabilité (étape 9) ===== -->
+        <!-- Traçage distribué : Micrometer Tracing (remplaçant de Spring Cloud Sleuth) avec Brave -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
+        <!-- Envoi asynchrone des spans à Zipkin -->
+        <dependency>
+            <groupId>io.zipkin.reporter2</groupId>
+            <artifactId>zipkin-reporter-brave</artifactId>
+        </dependency>
+        <!-- Métriques au format Prometheus : endpoint /actuator/prometheus -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- Propagation du traceId dans les appels Feign (sinon la trace serait coupée en deux) -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-micrometer</artifactId>
+        </dependency>
         <!-- Swagger UI : /swagger-ui.html -->
         <dependency>
             <groupId>org.springdoc</groupId>
