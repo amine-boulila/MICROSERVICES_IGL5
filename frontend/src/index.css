@@ -573,6 +573,42 @@ pre.log {
   .bar .bar-fill { grid-column: 1 / -1; grid-row: 2; }
 }
 
+/* ---------- Démo Retry / Circuit Breaker ---------- */
+.res-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem 2rem;
+  align-items: start;
+  border: 1px solid var(--rule-strong);
+  padding: 0.9rem 1.1rem;
+  margin: 0.6rem 0;
+}
+.breaker {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-family: var(--serif-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  padding: 0.1rem 0.7rem;
+  border: 3px solid currentColor;
+  transform: rotate(-2deg);
+}
+.breaker .mono { font-size: 0.7rem; font-weight: 400; margin-left: 0.3rem; }
+.breaker.closed { color: var(--ok); }
+.breaker.open { color: var(--accent); transform: rotate(2deg); }
+.breaker.half_open { color: var(--warn); border-style: dashed; }
+.res-stats { font-size: 0.72rem; margin-top: 0.5rem; }
+.res-panel .filter-label { display: block; }
+.svc { font-family: var(--mono); font-size: 0.8rem; margin-top: 0.4rem; }
+.svc.up { color: var(--ok); }
+.svc.down { color: var(--accent); font-weight: 600; }
+.attempts { display: inline-flex; gap: 3px; vertical-align: middle; }
+.attempts i { width: 0.7rem; height: 0.7rem; border: 1px solid var(--ink); display: inline-block; }
+.attempts i.on { background: var(--ink); }
+.res-transitions { font-size: 0.72rem; }
+.res-help summary { cursor: pointer; font-family: var(--mono); font-size: 0.75rem; color: var(--ink-soft); }
+@media (max-width: 720px) { .res-panel { grid-template-columns: 1fr; } }
+
 @media (max-width: 720px) {
   .page { padding: 1.5rem 1rem 3rem; }
   body { background-image: radial-gradient(rgba(120, 95, 50, 0.06) 1px, transparent 1px); }

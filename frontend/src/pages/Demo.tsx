@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { API, api, type Course, type EventEntry, type Student } from "../api";
 import { Notice } from "../ui";
+import ResilienceLive from "./ResilienceLive";
 
 /* =====================================================================
    Carnet de démonstration : un scénario par exigence de l'énoncé.
@@ -217,19 +218,34 @@ export default function Demo() {
         <p>8 requêtes simultanées sur l'API d'enrollment-service : au-delà de 5 par seconde, réponse 429.</p>
         <Run label="Exécuter la rafale" run={burst} />
 
-        <h3>b. Fallback — réponse dégradée</h3>
-        <p>Provoquez une panne de course-service, puis lisez le dossier : il reste lisible, le cours est remplacé par une valeur de secours.</p>
+        <h3>b. Retry et Circuit Breaker — en direct</h3>
+        <p>On rend course-service défaillant et on observe, requête par requête, les tentatives du Retry puis l'ouverture du circuit.</p>
+        <ResilienceLive />
+
+        <h3>c. Les 5 défaillances de l'énoncé</h3>
+        <p>
+          Pour chaque ligne : <strong>1.</strong> déclencher la panne, <strong>2.</strong> cliquer sur
+          « Vérifier la réponse » (lecture du dossier d'une inscription : enrollment-service appelle
+          student-service et course-service), <strong>3.</strong> rétablir. Pendant la panne, la réponse
+          reste lisible mais <em>dégradée</em> : le cours est remplacé par une valeur de secours (fallback).
+        </p>
         <table className="ledger compact">
-          <thead><tr><th>Défaillance</th><th>Déclencher</th></tr></thead>
+          <thead><tr><th>Défaillance</th><th>Déclencher</th><th>Rétablir</th></tr></thead>
           <tbody>
-            <tr><td>Service arrêté</td><td>Ctrl + C dans le terminal de course-service</td></tr>
-            <tr><td>Latence &gt; 5 s</td><td><Cmd>{`curl.exe -X POST "http://localhost:8083/chaos/latency?ms=6000"`}</Cmd></td></tr>
-            <tr><td>Réponse incorrecte</td><td><Cmd>{`curl.exe -X POST "http://localhost:8083/chaos/corrupt?enabled=true"`}</Cmd></td></tr>
-            <tr><td>Base inaccessible</td><td><Cmd>{`docker exec mysql mysql -uroot -proot -e "RENAME TABLE course_db.course TO course_db.course_hors_service;"`}</Cmd></td></tr>
-            <tr><td>Rétablir</td><td><Cmd>{`curl.exe -X POST http://localhost:8083/chaos/reset`}</Cmd></td></tr>
+            <tr><td>1. Service arrêté</td><td>Ctrl + C dans le terminal de course-service</td>
+              <td><Cmd>{`cd course-service; mvn spring-boot:run`}</Cmd></td></tr>
+            <tr><td>2. Latence &gt; 5 s</td><td><Cmd>{`curl.exe -X POST "http://localhost:8083/chaos/latency?ms=6000"`}</Cmd></td>
+              <td><Cmd>{`curl.exe -X POST http://localhost:8083/chaos/reset`}</Cmd></td></tr>
+            <tr><td>3. Réponse incorrecte</td><td><Cmd>{`curl.exe -X POST "http://localhost:8083/chaos/corrupt?enabled=true"`}</Cmd></td>
+              <td><Cmd>{`curl.exe -X POST http://localhost:8083/chaos/reset`}</Cmd></td></tr>
+            <tr><td>4. URL mal configurée</td>
+              <td>Relancer enrollment-service avec <Cmd>{`mvn spring-boot:run "-Dspring-boot.run.arguments=--spring.cloud.openfeign.client.config.course-service.url=http://localhost:9999"`}</Cmd></td>
+              <td>Relancer sans l'option : <Cmd>{`cd enrollment-service; mvn spring-boot:run`}</Cmd></td></tr>
+            <tr><td>5. Base inaccessible</td><td><Cmd>{`docker exec mysql mysql -uroot -proot -e "RENAME TABLE course_db.course TO course_db.course_hors_service;"`}</Cmd></td>
+              <td><Cmd>{`docker exec mysql mysql -uroot -proot -e "RENAME TABLE course_db.course_hors_service TO course_db.course;"`}</Cmd></td></tr>
           </tbody>
         </table>
-        <Run label="Lire un dossier" run={degraded} />
+        <Run label="Vérifier la réponse" run={degraded} />
         <p className="muted">Après quelques échecs, le circuit passe OPEN : la réponse devient immédiate. Voir l'état sur Grafana (scénario III).</p>
       </Scenario>
 
