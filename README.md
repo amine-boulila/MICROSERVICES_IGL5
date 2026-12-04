@@ -47,6 +47,7 @@ Ordre à respecter :
 3. `config-server` — http://localhost:8888
 4. les microservices (`mvn spring-boot:run` dans chaque dossier)
 5. `api-gateway` — http://localhost:8080 (point d'entrée unique : `/api/...`)
+6. `frontend` — `npm install` puis `npm run dev` dans `frontend/` → http://localhost:5173
 
 ## Étapes
 
@@ -67,3 +68,9 @@ Ordre à respecter :
 ## Documents
 
 Énoncé et grille d'évaluation : voir [`docs/`](docs/).
+
+## Frontend
+
+React + Vite (`frontend/`), thème « Registre universitaire » : papier, encre, statuts en tampons.
+Il n'appelle que l'API Gateway. Écrans : étudiants, cours, départements, inscriptions CQRS
+(commandes, dossier avec journal des événements, réponse dégradée visible quand un service tombe).
