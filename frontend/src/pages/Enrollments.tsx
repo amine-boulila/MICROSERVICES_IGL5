@@ -1,6 +1,12 @@
-import { useCallback, useState, type FormEvent } from "react";
-import { api, type Course, type EnrollmentDetails, type EnrollmentView, type EventEntry, type Student } from "../api";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { api, type Course, type EnrollmentDetails, type EnrollmentView, type EventEntry, type Status, type Student } from "../api";
 import { Notice, SectionTitle, Stamp, useResource } from "../ui";
+import { Chip, FilterGroup, Mark, matches, NoMatch, SearchBar } from "../search";
+
+const STATUSES: { id: Status; label: string }[] = [
+  { id: "ACTIVE", label: "En cours" }, { id: "COMPLETED", label: "Admis" }, { id: "FAILED", label: "Ajourné" },
+  { id: "DROPPED", label: "Abandon" }, { id: "WITHDRAWN", label: "Retiré" },
+];
 
 const C = "/enrollments/commands";   // côté écriture (CQRS)
 const Q = "/enrollments/queries";    // côté lecture (CQRS)
@@ -13,14 +19,16 @@ const EVENT_LABEL: Record<string, string> = {
 };
 
 export default function Enrollments() {
+  // Filtre de statut traité CÔTÉ SERVEUR : FindAllEnrollmentsQuery(status) → @QueryHandler
+  const [status, setStatus] = useState<Status | null>(null);
   const load = useCallback(async () => {
     const [views, students, courses] = await Promise.all([
-      api.get<EnrollmentView[]>(Q),
+      api.get<EnrollmentView[]>(status ? `${Q}?status=${status}` : Q),
       api.get<Student[]>("/students").catch(() => [] as Student[]),
       api.get<Course[]>("/courses").catch(() => [] as Course[]),
     ]);
     return { views, students, courses };
-  }, []);
+  }, [status]);
   const { data, error, reload } = useResource(load, {
     views: [] as EnrollmentView[], students: [] as Student[], courses: [] as Course[],
   });
@@ -34,6 +42,16 @@ export default function Enrollments() {
     return s ? `${s.lastName.toUpperCase()} ${s.firstName}` : `E-${id}`;
   };
   const courseCode = (id: number) => data.courses.find((x) => x.idCourse === id)?.code ?? `C-${id}`;
+
+  // Recherche et filtre de cours : CÔTÉ NAVIGATEUR, sur la page déjà reçue
+  const [q, setQ] = useState("");
+  const [course, setCourse] = useState<number | null>(null);
+  const rows = useMemo(() => data.views.filter((v) =>
+    matches(q, v.enrollmentId, studentName(v.studentId), courseCode(v.courseId))
+    && (course === null || v.courseId === course)),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [data, q, course]);
+  const usedCourses = data.courses.filter((c) => data.views.some((v) => v.courseId === c.idCourse) || course === c.idCourse);
 
   /** Envoie une commande puis relit la vue : la projection est mise à jour juste après (cohérence à terme). */
   async function command(run: () => Promise<unknown>, okText: string) {
@@ -103,16 +121,40 @@ export default function Enrollments() {
       <Notice text={error} />
       {msg && <Notice text={msg.text} ok={msg.ok} />}
 
+      <SearchBar query={q} onQuery={setQ} placeholder="Rechercher un étudiant, un cours, un dossier…"
+        shown={rows.length} total={data.views.length} active={q !== "" || course !== null || status !== null}
+        onClear={() => { setQ(""); setCourse(null); setStatus(null); }}>
+        <FilterGroup label="Statut">
+          {STATUSES.map((s) => (
+            <Chip key={s.id} on={status === s.id} title={`GET /enrollments/queries?status=${s.id}`}
+              onToggle={() => setStatus(status === s.id ? null : s.id)}>{s.label}</Chip>
+          ))}
+        </FilterGroup>
+        {usedCourses.length > 0 && (
+          <FilterGroup label="Cours">
+            {usedCourses.map((c) => (
+              <Chip key={c.idCourse} on={course === c.idCourse}
+                onToggle={() => setCourse(course === c.idCourse ? null : c.idCourse)}>{c.code}</Chip>
+            ))}
+          </FilterGroup>
+        )}
+      </SearchBar>
+      {status && (
+        <p className="mono muted" style={{ fontSize: "0.72rem", margin: "-0.4rem 0 0.8rem" }}>
+          Requête CQRS : FindAllEnrollmentsQuery(status = {status}) — filtrée par le @QueryHandler
+        </p>
+      )}
+
       <table className="ledger">
         <thead><tr><th>Dossier</th><th>Étudiant</th><th>Cours</th><th>Date</th><th>Note</th><th>Statut</th><th>Actions</th></tr></thead>
         <tbody>
-          {data.views.map((v, i) => (
+          {rows.map((v, i) => (
             <tr key={v.enrollmentId}>
               <td data-line={i + 1} className="mono">
-                <button className="quiet" onClick={() => inspect(v.enrollmentId)} title="Ouvrir le dossier">{v.enrollmentId}</button>
+                <button className="quiet" onClick={() => inspect(v.enrollmentId)} title="Ouvrir le dossier"><Mark text={v.enrollmentId} query={q} /></button>
               </td>
-              <td>{studentName(v.studentId)}</td>
-              <td className="mono">{courseCode(v.courseId)}</td>
+              <td><Mark text={studentName(v.studentId)} query={q} /></td>
+              <td className="mono"><Mark text={courseCode(v.courseId)} query={q} /></td>
               <td className="mono">{v.enrollmentDate}</td>
               <td className="mono">{v.grade === null ? "—" : `${v.grade}/20`}</td>
               <td><Stamp status={v.status} /></td>
@@ -129,7 +171,8 @@ export default function Enrollments() {
           ))}
         </tbody>
       </table>
-      {!error && data.views.length === 0 && <div className="empty">Aucune inscription dans la projection.</div>}
+      {!error && data.views.length === 0 && <div className="empty">{status ? "Aucune inscription avec ce statut." : "Aucune inscription dans la projection."}</div>}
+      {data.views.length > 0 && rows.length === 0 && <NoMatch />}
 
       {open && (
         <div className="dossier">
