@@ -52,9 +52,9 @@ Les relations JPA entre services sont remplacées par des **identifiants** et de
 
 | Critère (points) | Ce qui le justifie |
 |---|---|
-| **Travail effectué (9)** | Les 10 étapes de l'énoncé réalisées et testées (43 tests automatisés, démonstrations mesurées) |
+| **Travail effectué (9)** | Les 10 étapes de l'énoncé réalisées et testées (45 tests automatisés, démonstrations mesurées) |
 | **Scénario (1)** | Scénario de démo prêt, voir § 4 |
-| **Excellence (3)** | Frontend React (thème « registre », recherche, filtres, journal d'événements, réponse dégradée visible) · dashboard Grafana · fiches de démo · guide de démarrage |
+| **Excellence (3)** | Frontend React (thème « registre », recherche, filtres, journal d'événements, réponse dégradée visible) · **SonarQube** sur department-service (Quality Gate OK : 0 bug, 0 vulnérabilité, 0 code smell, 91 % de couverture) · dashboard Grafana · fiches de démo · guide de démarrage |
 | **Maîtrise du code et des concepts (5)** | Choix argumentés et limites mesurées (voir § 5) |
 | **Git / Jira (2)** | Une branche par étape fusionnée en `--no-ff`, Conventional Commits · Jira : 11 epics, 45 tâches, clés `KAN-xx` dans les branches et commits récents |
 

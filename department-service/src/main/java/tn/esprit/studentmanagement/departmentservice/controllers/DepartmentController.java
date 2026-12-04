@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.studentmanagement.departmentservice.dto.DepartmentRequest;
 import tn.esprit.studentmanagement.departmentservice.entities.Department;
 import tn.esprit.studentmanagement.departmentservice.services.IDepartmentService;
 
@@ -34,15 +35,15 @@ public class DepartmentController {
 
     @PostMapping
     @Operation(summary = "Créer un département")
-    public ResponseEntity<Department> create(@Valid @RequestBody Department department) {
+    public ResponseEntity<Department> create(@Valid @RequestBody DepartmentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(departmentService.createDepartment(department));
+                .body(departmentService.createDepartment(request.toEntity()));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un département")
-    public Department update(@PathVariable Long id, @Valid @RequestBody Department department) {
-        return departmentService.updateDepartment(id, department);
+    public Department update(@PathVariable Long id, @Valid @RequestBody DepartmentRequest request) {
+        return departmentService.updateDepartment(id, request.toEntity());
     }
 
     @DeleteMapping("/{id}")
