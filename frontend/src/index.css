@@ -624,3 +624,18 @@ table.ledger.compact.fail-table { display: table; table-layout: fixed; width: 10
 table.ledger.compact.fail-table td:last-child { max-width: none; width: auto; }
 table.fail-table th:first-child { width: 18%; }
 table.fail-table td { vertical-align: top; overflow: hidden; }
+
+/* barre des outils de supervision, en tête de page */
+.tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  padding: 0.45rem 1rem;
+  background: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+.tools-group { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: baseline; }
+.tools-title { color: var(--paper); opacity: 0.55; text-transform: uppercase; letter-spacing: 0.08em; }
+.tools-bar a { color: var(--paper); text-decoration: none; border-bottom: 1px solid transparent; }
+.tools-bar a:hover { border-bottom-color: var(--accent); }
