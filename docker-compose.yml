@@ -29,6 +29,11 @@ services:
     container_name: zipkin
     ports:
       - "9411:9411"   # UI : http://localhost:9411
+    environment:
+      # Stockage en mémoire : sans limite, les spans s'accumulent jusqu'à "OutOfMemoryError: Java heap space".
+      MEM_MAX_SPANS: "100000"            # au-delà, les plus anciens sont supprimés
+      JAVA_OPTS: "-Xms256m -Xmx512m"     # mémoire allouée à Zipkin
+    restart: unless-stopped              # redémarre tout seul s'il plante
 
   # Métriques : va CHERCHER (pull) /actuator/prometheus de chaque instance toutes les 5 s.
   # Les instances sont découvertes via Eureka (voir docker/prometheus/prometheus.yml).
