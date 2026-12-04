@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { API, api, type Course, type EventEntry, type Student } from "../api";
 import { Notice } from "../ui";
+import ResilienceLive from "./ResilienceLive";
 
 /* =====================================================================
    Carnet de démonstration : un scénario par exigence de l'énoncé.
@@ -217,7 +218,11 @@ export default function Demo() {
         <p>8 requêtes simultanées sur l'API d'enrollment-service : au-delà de 5 par seconde, réponse 429.</p>
         <Run label="Exécuter la rafale" run={burst} />
 
-        <h3>b. Fallback — réponse dégradée</h3>
+        <h3>b. Retry et Circuit Breaker — en direct</h3>
+        <p>On rend course-service défaillant et on observe, requête par requête, les tentatives du Retry puis l'ouverture du circuit.</p>
+        <ResilienceLive />
+
+        <h3>c. Les 5 défaillances de l'énoncé</h3>
         <p>Provoquez une panne de course-service, puis lisez le dossier : il reste lisible, le cours est remplacé par une valeur de secours.</p>
         <table className="ledger compact">
           <thead><tr><th>Défaillance</th><th>Déclencher</th></tr></thead>
