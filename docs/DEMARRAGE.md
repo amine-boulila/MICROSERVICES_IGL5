@@ -9,6 +9,7 @@ que tout fonctionne. Les commandes sont pour **PowerShell** (Windows).
 
 | Outil | Version testée | Vérifier |
 |---|---|---|
+| Node.js (frontend) | 22 | `node -v` |
 | Java (JDK) | 21 | `java -version` |
 | Maven | 3.9 | `mvn -v` |
 | Docker Desktop | 29 | `docker --version` — **Docker Desktop doit être lancé** |
@@ -80,6 +81,7 @@ Attendre la ligne `Started ...Application in X seconds` avant de lancer la suiva
 | 3 | `department-service`, `student-service`, `course-service` | Services métier (ordre libre entre eux) |
 | 4 | `enrollment-service` | Appelle student et course ; a besoin d'Axon Server |
 | 5 | `api-gateway` | Point d'entrée unique, route vers les services |
+| 6 | `frontend` | Interface web (React + Vite), appelle uniquement la gateway |
 
 **Dans chaque terminal**, depuis la racine du projet :
 
@@ -103,6 +105,12 @@ cd enrollment-service; mvn spring-boot:run
 ```
 ```powershell
 cd api-gateway; mvn spring-boot:run
+```
+
+Puis le frontend (Node.js 20+ requis) → http://localhost:5173 :
+
+```powershell
+cd frontend; npm install; npm run dev
 ```
 
 > **Avec IntelliJ** : ouvrir chaque module et lancer la classe `...Application` (bouton ▶), dans le même ordre.
