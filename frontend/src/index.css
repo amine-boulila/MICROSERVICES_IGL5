@@ -366,6 +366,102 @@ footer.colophon {
   color: var(--ink-soft);
 }
 
+
+/* ---------- Recherche et filtres ---------- */
+.finder {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 0.6rem 1.5rem;
+  align-items: end;
+  margin: 0 0 1rem;
+}
+.search {
+  position: relative;
+  display: block;
+}
+.search input {
+  width: 100%;
+  font-family: var(--serif-text);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  padding: 0.35rem 0.2rem 0.35rem 1.9rem;
+  outline: none;
+}
+.search input:focus { border-bottom: 2px solid var(--accent); }
+.search input::placeholder { color: var(--ink-soft); opacity: 0.8; }
+.search input::-webkit-search-cancel-button { filter: grayscale(1); }
+/* loupe dessinée en CSS : un cercle et un manche */
+.lens {
+  position: absolute;
+  left: 0.2rem;
+  top: 50%;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-top: -0.55rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.lens::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 0.45rem;
+  background: var(--ink);
+  right: -0.3rem;
+  bottom: -0.38rem;
+  transform: rotate(-45deg);
+}
+.filters {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.filter-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin-right: 0.25rem;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--ink); }
+.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tally {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+mark {
+  background: linear-gradient(transparent 35%, rgba(232, 205, 92, 0.75) 35%, rgba(232, 205, 92, 0.75) 88%, transparent 88%);
+  color: inherit;
+  padding: 0 0.05em;
+}
+@media (max-width: 720px) {
+  .finder { grid-template-columns: 1fr; }
+  .tally { grid-row: auto; grid-column: 1; }
+}
+
 @media (max-width: 720px) {
   .page { padding: 1.5rem 1rem 3rem; }
   body { background-image: radial-gradient(rgba(120, 95, 50, 0.06) 1px, transparent 1px); }
