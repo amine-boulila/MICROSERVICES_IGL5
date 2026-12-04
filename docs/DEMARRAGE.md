@@ -191,6 +191,7 @@ curl.exe http://localhost:8080/api/enrollments/queries/student-1-course-2/detail
 | Équilibrage de charge (2 instances) | [demo-load-balancing.md](demo-load-balancing.md) |
 | Observabilité (Zipkin, Prometheus, Grafana) | [demo-observability.md](demo-observability.md) |
 | CQRS + Event Sourcing (Axon) | [demo-cqrs.md](demo-cqrs.md) |
+| Qualité du code (SonarQube) | [demo-sonarqube.md](demo-sonarqube.md) |
 
 ---
 

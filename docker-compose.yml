@@ -76,7 +76,25 @@ services:
       - axon-data:/axonserver/data
       - axon-events:/axonserver/events     # les événements survivent au redémarrage du conteneur
 
+  # ===================== Qualité du code (Excellence) =====================
+
+  # SonarQube : analyse statique (bugs, vulnérabilités, code smells, duplication, couverture).
+  # Lancé à part, seulement pour l'analyse :  docker compose up -d sonarqube   (~2 Go de RAM)
+  sonarqube:
+    image: sonarqube:community
+    container_name: sm-sonarqube   # nom distinct d'un éventuel conteneur "sonarqube" existant
+    ports:
+      - "9000:9000"   # UI : http://localhost:9000 (admin / admin au 1er démarrage)
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"   # DEV : évite les vérifications système d'Elasticsearch
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+    profiles: ["quality"]   # non démarré par un simple "docker compose up -d"
+
 volumes:
+  sonarqube-data:
+  sonarqube-extensions:
   mysql-data:
   axon-data:
   axon-events:
