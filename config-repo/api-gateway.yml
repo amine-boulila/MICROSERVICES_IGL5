@@ -39,6 +39,26 @@ spring:
               filters:
                 - StripPrefix=1
 
+            # ---------- Routes de DÉMONSTRATION (page « Démo » du frontend) ----------
+            # À NE PAS exposer en production (ou seulement derrière une authentification).
+
+            # Interrupteurs de pannes simulées de course-service (/chaos/latency, /chaos/corrupt, /chaos/reset)
+            - id: demo-chaos-route
+              uri: lb://course-service
+              predicates:
+                - Path=/api/chaos/**
+              filters:
+                - StripPrefix=1
+
+            # État Resilience4j d'enrollment-service, en LECTURE SEULE (GET) et limité à 3 endpoints
+            - id: demo-resilience-route
+              uri: lb://enrollment-service
+              predicates:
+                - Path=/api/resilience/{endpoint:circuitbreakers|circuitbreakerevents|retryevents}/**,/api/resilience/{endpoint:circuitbreakers|circuitbreakerevents|retryevents}
+                - Method=GET
+              filters:
+                - RewritePath=/api/resilience/(?<rest>.*), /actuator/$\{rest}
+
           # CORS configuré UNE SEULE FOIS ici, pour tous les services
           # (autorise un futur frontend Angular :4200 / React-Vite :5173)
           globalcors:
