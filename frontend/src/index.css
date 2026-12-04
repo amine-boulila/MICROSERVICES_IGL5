@@ -526,6 +526,10 @@ nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
   white-space: nowrap;
 }
 table.ledger.compact td { padding: 0.35rem 0.6rem; }
+/* rien ne doit élargir la page : les commandes longues défilent dans leur cadre */
+.scenario, .run-out, .cmd, .cmd code { min-width: 0; }
+table.ledger.compact { display: block; overflow-x: auto; }
+table.ledger.compact td:last-child { max-width: 0; width: 100%; }
 .run { margin: 0.8rem 0 1rem; }
 .run-out { margin-top: 0.7rem; padding-left: 0.8rem; border-left: 1px solid var(--rule-strong); }
 .tiles { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.4rem; }

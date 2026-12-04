@@ -201,11 +201,14 @@ export default function Demo() {
         </div>
       </header>
 
+      {/* défilement sans changer le #hash (#demo sert déjà au routage) */}
       <nav className="toc">
-        <a href="#s-1">I · Résilience</a>
-        <a href="#s-2">II · Équilibrage de charge</a>
-        <a href="#s-3">III · Observabilité</a>
-        <a href="#s-4">IV · CQRS &amp; Event Sourcing</a>
+        {[["1", "I · Résilience"], ["2", "II · Équilibrage de charge"], ["3", "III · Observabilité"], ["4", "IV · CQRS & Event Sourcing"]].map(([n, label]) => (
+          <a key={n} href={`#s-${n}`} onClick={(e) => {
+            e.preventDefault();
+            document.getElementById(`s-${n}`)?.scrollIntoView({ behavior: "smooth" });
+          }}>{label}</a>
+        ))}
       </nav>
 
       <Scenario n="1" title="Résilience — Resilience4j"
