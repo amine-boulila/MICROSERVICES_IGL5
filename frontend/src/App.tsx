@@ -5,6 +5,7 @@ import Demo from "./pages/Demo";
 import Departments from "./pages/Departments";
 import Enrollments from "./pages/Enrollments";
 import Students from "./pages/Students";
+import { ToolsBar } from "./links";
 
 const TABS = [
   { id: "students", label: "Étudiants", el: <Students /> },
@@ -48,7 +49,12 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  return hash === "#demo" ? <Demo /> : <Registry />;
+  return (
+    <>
+      <ToolsBar />
+      {hash === "#demo" ? <Demo /> : <Registry />}
+    </>
+  );
 }
 
 function Registry() {

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { API, api, type Course, type EventEntry, type Student } from "../api";
 import { Notice } from "../ui";
 import ResilienceLive from "./ResilienceLive";
+import { LINKS } from "../links";
 
 /* =====================================================================
    Carnet de démonstration : un scénario par exigence de l'énoncé.
@@ -9,13 +10,6 @@ import ResilienceLive from "./ResilienceLive";
    le reste est donné sous forme de commandes à copier.
    ===================================================================== */
 
-const LINKS = {
-  eureka: "http://localhost:8761",
-  zipkin: "http://localhost:9411/zipkin/",
-  prometheus: "http://localhost:9090/targets",
-  grafana: "http://localhost:3000/d/student-management",
-  axon: "http://localhost:8024",
-};
 
 function Cmd({ children }: { children: string }) {
   const [copied, setCopied] = useState(false);
