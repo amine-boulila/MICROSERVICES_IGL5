@@ -618,3 +618,9 @@ pre.log {
   .masthead .folio { text-align: left; }
   nav.tabs { overflow-x: auto; }
 }
+
+/* tableau des défaillances : 3 colonnes de largeur fixe, les commandes défilent dans leur cellule */
+table.ledger.compact.fail-table { display: table; table-layout: fixed; width: 100%; }
+table.ledger.compact.fail-table td:last-child { max-width: none; width: auto; }
+table.fail-table th:first-child { width: 18%; }
+table.fail-table td { vertical-align: top; overflow: hidden; }

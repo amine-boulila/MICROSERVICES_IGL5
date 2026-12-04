@@ -229,7 +229,7 @@ export default function Demo() {
           student-service et course-service), <strong>3.</strong> rétablir. Pendant la panne, la réponse
           reste lisible mais <em>dégradée</em> : le cours est remplacé par une valeur de secours (fallback).
         </p>
-        <table className="ledger compact">
+        <table className="ledger compact fail-table">
           <thead><tr><th>Défaillance</th><th>Déclencher</th><th>Rétablir</th></tr></thead>
           <tbody>
             <tr><td>1. Service arrêté</td><td>Ctrl + C dans le terminal de course-service</td>
