@@ -49,6 +49,9 @@ spring:
                   - http://localhost:5173
                 allowed-methods: [GET, POST, PUT, DELETE, OPTIONS]
                 allowed-headers: "*"
+                # en-têtes de réponse lisibles par le JavaScript du frontend
+                # (X-Instance-Id : quelle instance a répondu → démo d'équilibrage de charge)
+                exposed-headers: X-Instance-Id
                 max-age: 3600
 
 management:

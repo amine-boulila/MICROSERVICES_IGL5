@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API } from "./api";
 import Courses from "./pages/Courses";
+import Demo from "./pages/Demo";
 import Departments from "./pages/Departments";
 import Enrollments from "./pages/Enrollments";
 import Students from "./pages/Students";
@@ -39,7 +40,18 @@ function useServiceHealth() {
   return health;
 }
 
+/** La page de démo s'ouvre dans un nouvel onglet, à l'adresse #demo. */
 export default function App() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash === "#demo" ? <Demo /> : <Registry />;
+}
+
+function Registry() {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(
     () => (localStorage.getItem("tab") as never) ?? "students",
   );
@@ -57,7 +69,8 @@ export default function App() {
         <div className="folio">
           Faculté des sciences — GL5<br />
           Architecture microservices<br />
-          Passerelle : {API.replace(/^https?:\/\//, "")}
+          Passerelle : {API.replace(/^https?:\/\//, "")}<br />
+          <a className="demo-link" href="#demo" target="_blank" rel="noreferrer">Démo ↗</a>
         </div>
       </header>
 
