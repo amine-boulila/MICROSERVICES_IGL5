@@ -55,7 +55,8 @@ spring:
               uri: lb://enrollment-service
               predicates:
                 - Path=/api/resilience/{endpoint:circuitbreakers|circuitbreakerevents|retryevents}/**,/api/resilience/{endpoint:circuitbreakers|circuitbreakerevents|retryevents}
-                - Method=GET
+                # OPTIONS : requête de pré-vérification CORS envoyée par le navigateur avant le GET
+                - Method=GET,OPTIONS
               filters:
                 - RewritePath=/api/resilience/(?<rest>.*), /actuator/$\{rest}
 
