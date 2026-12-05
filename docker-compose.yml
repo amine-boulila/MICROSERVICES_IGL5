@@ -7,6 +7,9 @@ services:
   mysql:
     image: mysql:8.4
     container_name: mysql
+    # Relance automatique si MySQL s'arrête sans qu'on l'ait demandé (crash, redémarrage de Docker).
+    # Un arrêt volontaire (docker stop / docker kill) n'est PAS relancé : docker start mysql
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root   # identifiants de DÉVELOPPEMENT uniquement
     ports:
